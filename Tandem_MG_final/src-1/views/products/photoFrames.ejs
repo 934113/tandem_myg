@@ -1,0 +1,34 @@
+<% include ../partials/header %>
+<div class="product-container">
+    <h1>Cuadros Fotográficos</h1>
+    <form action="/products/photoFrames" method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="size">Tamaño:</label>
+            <select name="size" id="size" required>
+                <option value="20x30">20x30 cm</option>
+                <option value="30x40">30x40 cm</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="frame">Marco:</label>
+            <select name="frame" id="frame" required>
+                <option value="natural">Marco Natural</option>
+                <option value="black">Negro</option>
+                <option value="gold">Dorado</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="glass">Cristal:</label>
+            <select name="glass" id="glass" required>
+                <option value="normal">Normal</option>
+                <option value="antireflective">Antirreflejo</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="image">Sube tu fotografía:</label>
+            <input type="file" name="image" id="image" accept="image/*" required>
+        </div>
+        <button type="submit">Agregar Cuadro Fotográfico</button>
+    </form>
+</div>
+<% include ../partials/footer %>

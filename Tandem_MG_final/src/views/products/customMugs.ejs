@@ -1,0 +1,36 @@
+<% include ../../partials/header %>
+
+<div class="container">
+    <h1>Personaliza tu Taza</h1>
+    <form action="/products/customMugs" method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="mugType">Tipo de Taza:</label>
+            <select id="mugType" name="mugType" required>
+                <option value="ceramica blanca">Cerámica Blanca</option>
+                <option value="magica">Mágica</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="printOption">Impresión:</label>
+            <select id="printOption" name="printOption" required>
+                <option value="una cara">Una Cara</option>
+                <option value="dos caras">Dos Caras</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="imageUpload">Sube tu imagen:</label>
+            <input type="file" id="imageUpload" name="image" accept="image/*" required>
+        </div>
+
+        <div class="form-group">
+            <label for="additionalNotes">Notas Adicionales:</label>
+            <textarea id="additionalNotes" name="additionalNotes" rows="4"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Personalizar Taza</button>
+    </form>
+</div>
+
+<% include ../../partials/footer %>

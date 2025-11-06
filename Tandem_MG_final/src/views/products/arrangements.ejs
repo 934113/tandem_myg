@@ -1,0 +1,63 @@
+<% include ../partials/header %>
+
+<h1>Arreglos Personalizados</h1>
+
+<form action="/products/arrangements" method="POST" enctype="multipart/form-data">
+    <div>
+        <label for="name">Nombre del Arreglo:</label>
+        <input type="text" id="name" name="name" required>
+    </div>
+
+    <div>
+        <label for="category">Categoría:</label>
+        <select id="category" name="category" required>
+            <option value="Arreglo normal">Arreglo normal</option>
+            <option value="Caja sorpresa">Caja sorpresa</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="image">Subir Imagen:</label>
+        <input type="file" id="image" name="image" accept="image/*" required>
+    </div>
+
+    <div>
+        <label for="sweets">Dulces incluidos:</label>
+        <select id="sweets" name="sweets" multiple>
+            <option value="Paquete 1">Paquete 1</option>
+            <option value="Paquete 2">Paquete 2</option>
+            <option value="Paquete 3">Paquete 3</option>
+        </select>
+        <small>Selecciona entre 10 y 15 dulces.</small>
+    </div>
+
+    <div>
+        <label>Extras:</label>
+        <div>
+            <input type="checkbox" id="vanillaFragrance" name="extras" value="Fragancia de vainilla">
+            <label for="vanillaFragrance">Fragancia de vainilla</label>
+        </div>
+        <div>
+            <input type="checkbox" id="peanutJar" name="extras" value="Frasco con cacahuates">
+            <label for="peanutJar">Frasco con cacahuates</label>
+        </div>
+        <div>
+            <input type="checkbox" id="customFrame" name="extras" value="Cuadro fotografico personalizado">
+            <label for="customFrame">Cuadro fotografico personalizado</label>
+        </div>
+        <div>
+            <input type="checkbox" id="mediumFloralArrangement" name="extras" value="Arreglo floral mediano">
+            <label for="mediumFloralArrangement">Arreglo floral mediano</label>
+        </div>
+        <div>
+            <input type="checkbox" id="dedicationCard" name="extras" value="Tarjeta con dedicatoria">
+            <label for="dedicationCard">Tarjeta con dedicatoria</label>
+        </div>
+    </div>
+
+    <div>
+        <button type="submit">Crear Arreglo</button>
+    </div>
+</form>
+
+<% include ../partials/footer %>

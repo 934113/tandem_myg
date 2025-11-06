@@ -1,0 +1,33 @@
+<% include ../partials/header %>
+<div class="mini-photos">
+    <h1>Mini Photos</h1>
+    <form action="/products/mini-photos" method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="image">Upload your photo:</label>
+            <input type="file" name="image" id="image" accept="image/*" required>
+        </div>
+        <div class="form-group">
+            <label for="format">Select format:</label>
+            <select name="format" id="format" required>
+                <option value="polaroid">Polaroid</option>
+                <option value="mini_iman">Mini Iman</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="paper">Select paper type:</label>
+            <select name="paper" id="paper" required>
+                <option value="mate">Mate</option>
+                <option value="brillante">Brillante</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="extras">Select extras:</label>
+            <select name="extras" id="extras" multiple>
+                <option value="texto_decorativo">Texto Decorativo</option>
+                <option value="marco_mini">Marco Mini</option>
+            </select>
+        </div>
+        <button type="submit">Submit</button>
+    </form>
+</div>
+<% include ../partials/footer %>

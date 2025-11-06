@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mis Pedidos — Tandem M&G</title>
+  <link rel="icon" href="assets/img/logo_initials.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/layout.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <style>
+    .orders-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .order-card {
+      background: #fff;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .order-card:hover {
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+    .order-status {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .status-pendiente { background: #fef3c7; color: #92400e; }
+    .status-pagado { background: #dbeafe; color: #1e40af; }
+    .status-procesando { background: #e0e7ff; color: #3730a3; }
+    .status-enviado { background: #d1fae5; color: #065f46; }
+    .status-completado { background: #d1fae5; color: #065f46; }
+    .status-cancelado { background: #fee2e2; color: #991b1b; }
+    
+    /* Timeline de seguimiento */
+    .order-timeline {
+      margin: 20px 0;
+      padding: 20px;
+      background: #f9fafb;
+      border-radius: 8px;
+    }
+    .timeline-title {
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #333;
+      font-size: 15px;
+    }
+    .timeline-steps {
+      position: relative;
+      padding-left: 30px;
+    }
+    .timeline-steps::before {
+      content: '';
+      position: absolute;
+      left: 8px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #e5e7eb;
+    }
+    .timeline-step {
+      position: relative;
+      margin-bottom: 20px;
+      padding-left: 10px;
+    }
+    .timeline-step:last-child {
+      margin-bottom: 0;
+    }
+    .timeline-step::before {
+      content: '';
+      position: absolute;
+      left: -22px;
+      top: 4px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #e5e7eb;
+      transition: all 0.3s ease;
+    }
+    .timeline-step.active::before {
+      background: #D05386;
+      box-shadow: 0 0 0 2px #D05386;
+    }
+    .timeline-step.completed::before {
+      background: #10b981;
+      box-shadow: 0 0 0 2px #10b981;
+    }
+    .timeline-step.cancelled::before {
+      background: #ef4444;
+      box-shadow: 0 0 0 2px #ef4444;
+    }
+    .timeline-step-label {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 4px;
+    }
+    .timeline-step.active .timeline-step-label {
+      color: #D05386;
+    }
+    .timeline-step.completed .timeline-step-label {
+      color: #10b981;
+    }
+    .timeline-step-description {
+      font-size: 13px;
+      color: #667;
+      margin-top: 4px;
+    }
+    .timeline-step-date {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    
+    .order-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .detail-label {
+      font-size: 12px;
+      color: #667;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .detail-value {
+      font-weight: 600;
+      color: #333;
+    }
+    .order-items {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #f0f0f0;
+    }
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #f9f9f9;
+    }
+    .order-item:last-child {
+      border-bottom: none;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #94a3b8;
+    }
+    .empty-state svg {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+    
+    /* Mejoras en el modal */
+    .modal-content {
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .tracking-info {
+      background: #f0f9ff;
+      border-left: 4px solid #0ea5e9;
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin: 16px 0;
+    }
+    .tracking-info strong {
+      color: #0369a1;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html"><span class="logo-dot"></span><span>Tandem M&G</span></a>
+      <button id="nav-toggle" class="nav-toggle" aria-label="Abrir menu">&#9776;</button>
+      <nav id="nav">
+        <a href="index.html">Inicio</a>
+        <a href="index.html#productos">Productos</a>
+        <a href="index.html#contacto">Contacto</a>
+        <div id="authArea"></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="orders-container" style="margin-top:40px;min-height:60vh">
+    <h1 class="h-romantic" style="margin-bottom:8px">Mis Pedidos</h1>
+    <p style="color:#667;margin-bottom:24px">Consulta el estado y detalles de todos tus pedidos</p>
+    
+    <!-- Filtros -->
+    <div style="display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;align-items:center">
+      <label style="font-weight:600">Filtrar por estado:</label>
+      <select id="filter-estado" style="padding:8px 12px;border-radius:8px;border:1.5px solid #ddd;font-size:14px">
+        <option value="">Todos los estados</option>
+        <option value="pendiente">Pendiente</option>
+        <option value="pagado">Pagado</option>
+        <option value="procesando">Procesando</option>
+        <option value="enviado">Enviado</option>
+        <option value="completado">Completado</option>
+        <option value="cancelado">Cancelado</option>
+      </select>
+    </div>
+    
+    <!-- Lista de pedidos -->
+    <div id="pedidos-container">
+      <div class="empty-state">
+        <div>Cargando tus pedidos...</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal de detalle de pedido -->
+  <div id="modal-pedido-detalle" class="modal" style="display:none;">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content" style="max-width:800px;max-height:90vh;overflow-y:auto">
+      <span class="close" id="close-pedido-detalle">&times;</span>
+      <h2 style="margin-bottom:20px;color:#333">Detalle del Pedido #<span id="pedido-detalle-id"></span></h2>
+      <div id="pedido-detalle-content" style="margin-top:16px"></div>
+    </div>
+  </div>
+
+  <script type="module" src="assets/js/main.js?v=7"></script>
+  <script>
+    // Verificar autenticación
+    function getStoredUser() {
+      const raw = localStorage.getItem('tm_user');
+      try { return raw ? JSON.parse(raw) : null; } catch { return null; }
+    }
+
+    const user = getStoredUser();
+    if (!user) {
+      alert('Debes iniciar sesión para ver tus pedidos');
+      window.location.href = 'index.html';
+    }
+
+    let pedidosCache = [];
+
+    // Cargar pedidos del cliente
+    async function loadMisPedidos() {
+      const container = document.getElementById('pedidos-container');
+      container.innerHTML = '<div class="empty-state">Cargando tus pedidos...</div>';
+      
+      try {
+        const res = await fetch(`http://localhost/Tandem_MG_final/mis_pedidos.php?usuario_id=${user.id}`);
+        const json = await res.json();
+        
+        if (!json.ok) {
+          container.innerHTML = `<div class="empty-state"><div style="color:#b00">${json.mensaje || 'Error al cargar pedidos'}</div></div>`;
+          return;
+        }
+        
+        pedidosCache = json.pedidos || [];
+        renderPedidos();
+      } catch (e) {
+        console.error('Error al cargar pedidos:', e);
+        container.innerHTML = '<div class="empty-state"><div style="color:#b00">Error de conexión. Por favor intenta más tarde.</div></div>';
+      }
+    }
+
+    // Función para generar timeline según el estado
+    function generarTimeline(estado, fechaCreacion, fechaActualizacion) {
+      const estados = [
+        { key: 'pendiente', label: 'Pedido Recibido', description: 'Tu pedido ha sido recibido y está siendo procesado', icon: '📝' },
+        { key: 'pagado', label: 'Pago Confirmado', description: 'El pago ha sido confirmado exitosamente', icon: '💳' },
+        { key: 'procesando', label: 'En Proceso', description: 'Estamos preparando tu pedido con cuidado', icon: '⚙️' },
+        { key: 'enviado', label: 'Enviado', description: 'Tu pedido ha sido enviado y está en camino', icon: '🚚' },
+        { key: 'completado', label: 'Completado', description: 'Tu pedido ha sido entregado exitosamente', icon: '✅' }
+      ];
+      
+      const estadoIndex = estados.findIndex(e => e.key === estado);
+      const isCancelled = estado === 'cancelado';
+      
+      let html = '<div class="timeline-steps">';
+      
+      // Si está cancelado, mostrar solo el estado de cancelación
+      if (isCancelled) {
+        html += `
+          <div class="timeline-step completed">
+            <div class="timeline-step-label">📝 Pedido Recibido</div>
+            <div class="timeline-step-description">Tu pedido fue recibido</div>
+            ${fechaCreacion ? `<div class="timeline-step-date">${new Date(fechaCreacion).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>` : ''}
+          </div>
+          <div class="timeline-step cancelled">
+            <div class="timeline-step-label">❌ Pedido Cancelado</div>
+            <div class="timeline-step-description">Este pedido ha sido cancelado</div>
+            ${fechaActualizacion ? `<div class="timeline-step-date">${new Date(fechaActualizacion).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>` : ''}
+          </div>
+        `;
+        html += '</div>';
+        return html;
+      }
+      
+      // Para estados normales, mostrar el progreso
+      estados.forEach((est, index) => {
+        let stepClass = '';
+        let stepDate = '';
+        
+        if (index < estadoIndex) {
+          // Pasos completados
+          stepClass = 'completed';
+          if (index === 0) {
+            stepDate = fechaCreacion ? new Date(fechaCreacion).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+          } else {
+            // Para pasos intermedios, usar fecha de actualización si está disponible
+            stepDate = fechaActualizacion ? new Date(fechaActualizacion).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+          }
+        } else if (index === estadoIndex) {
+          // Paso actual activo
+          stepClass = 'active';
+          stepDate = fechaActualizacion ? new Date(fechaActualizacion).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 
+                     (fechaCreacion && index === 0 ? new Date(fechaCreacion).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+        }
+        // Los pasos futuros no tienen clase especial (quedan grises)
+        
+        html += `
+          <div class="timeline-step ${stepClass}">
+            <div class="timeline-step-label">${est.icon} ${est.label}</div>
+            <div class="timeline-step-description">${est.description}</div>
+            ${stepDate ? `<div class="timeline-step-date">${stepDate}</div>` : ''}
+          </div>
+        `;
+      });
+      
+      html += '</div>';
+      return html;
+    }
+
+    // Renderizar pedidos
+    function renderPedidos() {
+      const container = document.getElementById('pedidos-container');
+      const estadoFilter = document.getElementById('filter-estado')?.value || '';
+      
+      let pedidosFiltrados = pedidosCache;
+      if (estadoFilter) {
+        pedidosFiltrados = pedidosCache.filter(p => p.estado === estadoFilter);
+      }
+      
+      if (pedidosFiltrados.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div>
+              <strong>No tienes pedidos${estadoFilter ? ' con este estado' : ''}</strong><br>
+              <span style="font-size:14px">Cuando realices un pedido, aparecerá aquí</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      
+      let html = '';
+      pedidosFiltrados.forEach(pedido => {
+        const fecha = new Date(pedido.creado_en).toLocaleDateString('es-MX', { 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        
+        const estadoLabels = {
+          'pendiente': 'Pendiente',
+          'pagado': 'Pagado',
+          'procesando': 'En Proceso',
+          'enviado': 'Enviado',
+          'completado': 'Completado',
+          'cancelado': 'Cancelado'
+        };
+        
+        // Generar timeline según el estado
+        const timelineHtml = generarTimeline(pedido.estado, pedido.creado_en, pedido.actualizado_en);
+        
+        html += `
+          <div class="order-card">
+            <div class="order-header">
+              <div>
+                <h3 style="margin:0 0 8px">Pedido #${pedido.id}</h3>
+                <div style="color:#667;font-size:14px">${fecha}</div>
+              </div>
+              <div>
+                <span class="order-status status-${pedido.estado}">${estadoLabels[pedido.estado] || pedido.estado}</span>
+              </div>
+            </div>
+            
+            <!-- Timeline de seguimiento -->
+            <div class="order-timeline">
+              <div class="timeline-title">📦 Seguimiento del Pedido</div>
+              ${timelineHtml}
+            </div>
+            
+            <div class="order-details">
+              <div class="detail-item">
+                <span class="detail-label">Total</span>
+                <span class="detail-value" style="color:#D05386;font-size:20px">$${parseFloat(pedido.total).toFixed(2)}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Estado</span>
+                <span class="detail-value">${estadoLabels[pedido.estado] || pedido.estado}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Items</span>
+                <span class="detail-value">${pedido.total_items || 0} producto(s)</span>
+              </div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn btn-outline btn-sm" onclick="verDetallePedido(${pedido.id})">Ver Detalles Completos</button>
+            </div>
+          </div>
+        `;
+      });
+      
+      container.innerHTML = html;
+    }
+
+    // Ver detalle de un pedido
+    async function verDetallePedido(pedidoId) {
+      const modal = document.getElementById('modal-pedido-detalle');
+      const content = document.getElementById('pedido-detalle-content');
+      const pedidoIdSpan = document.getElementById('pedido-detalle-id');
+      
+      pedidoIdSpan.textContent = pedidoId;
+      content.innerHTML = '<div>Cargando detalles...</div>';
+      modal.style.display = 'block';
+      
+      try {
+        // Buscar el pedido en el cache primero
+        let pedido = pedidosCache.find(p => p.id == pedidoId);
+        
+        // Si no está en el cache, obtenerlo del servidor
+        if (!pedido) {
+          const resPedido = await fetch(`http://localhost/Tandem_MG_final/pedidos_lista.php?usuario_id=${user.id}`);
+          const pedidos = await resPedido.json();
+          pedido = Array.isArray(pedidos) ? pedidos.find(p => p.id == pedidoId) : null;
+        }
+        
+        if (!pedido) {
+          content.innerHTML = '<div style="color:#b00">Pedido no encontrado</div>';
+          return;
+        }
+        
+        // Obtener items del pedido
+        const resItems = await fetch(`http://localhost/Tandem_MG_final/items_pedido.php?pedido_id=${pedidoId}`);
+        const items = await resItems.json();
+        
+        const fecha = new Date(pedido.creado_en).toLocaleDateString('es-MX', { 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        
+        const estadoLabels = {
+          'pendiente': 'Pendiente',
+          'pagado': 'Pagado',
+          'procesando': 'En Proceso',
+          'enviado': 'Enviado',
+          'completado': 'Completado',
+          'cancelado': 'Cancelado'
+        };
+        
+        // Generar timeline completo para el modal
+        const timelineCompleto = generarTimeline(pedido.estado, pedido.creado_en, pedido.actualizado_en);
+        
+        let html = `
+          <div style="margin-bottom:20px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div>
+                <div style="font-size:14px;color:#667">Fecha del pedido</div>
+                <div style="font-weight:600">${fecha}</div>
+              </div>
+              <span class="order-status status-${pedido.estado}">${estadoLabels[pedido.estado] || pedido.estado}</span>
+            </div>
+          </div>
+          
+          <!-- Timeline completo en el modal -->
+          <div class="order-timeline" style="margin-bottom:24px">
+            <div class="timeline-title">📦 Seguimiento Completo del Pedido</div>
+            ${timelineCompleto}
+          </div>
+          
+          ${pedido.estado === 'enviado' ? `
+            <div class="tracking-info">
+              <strong>📮 Información de Envío:</strong><br>
+              Tu pedido está en camino. Recibirás una notificación cuando sea entregado.
+              ${pedido.direccion_envio ? '<br><br>Se entregará en la dirección registrada.' : ''}
+            </div>
+          ` : ''}
+          
+          <div style="margin-bottom:20px;margin-top:24px">
+            <h4 style="margin:0 0 12px">Productos</h4>
+            <div class="order-items">
+        `;
+        
+        if (Array.isArray(items) && items.length > 0) {
+          items.forEach(item => {
+            const subtotal = parseFloat(item.precio_unitario) * parseInt(item.cantidad);
+            html += `
+              <div class="order-item">
+                <div>
+                  <div style="font-weight:600">${item.producto_nombre || 'Producto'}</div>
+                  <div style="color:#667;font-size:13px">Cantidad: ${item.cantidad} × $${parseFloat(item.precio_unitario).toFixed(2)}</div>
+                  ${item.personalizacion_datos && Object.keys(item.personalizacion_datos).length > 0 ? `
+                    <div style="color:#667;font-size:12px;margin-top:4px;padding-left:8px;border-left:2px solid #D05386">
+                      <strong>Personalización:</strong><br>
+                      ${Object.entries(item.personalizacion_datos).map(([k, v]) => {
+                        if (typeof v === 'object' && v !== null && !Array.isArray(v)) {
+                          return `${k}: +$${v.precio || 0}`;
+                        } else if (Array.isArray(v)) {
+                          return `${k}: ${v.join(', ')}`;
+                        } else {
+                          return `${k}: ${v}`;
+                        }
+                      }).join('<br>')}
+                    </div>
+                  ` : ''}
+                </div>
+                <div style="font-weight:600">$${subtotal.toFixed(2)}</div>
+              </div>
+            `;
+          });
+        } else {
+          html += '<div style="color:#667">No se encontraron productos</div>';
+        }
+        
+        html += `
+            </div>
+          </div>
+          
+          <div style="border-top:2px solid #eee;padding-top:16px;margin-top:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:18px;font-weight:700">Total:</span>
+              <span style="font-size:24px;font-weight:700;color:#D05386">$${parseFloat(pedido.total).toFixed(2)}</span>
+            </div>
+          </div>
+        `;
+        
+        if (pedido.direccion_envio) {
+          const dir = typeof pedido.direccion_envio === 'string' ? JSON.parse(pedido.direccion_envio) : pedido.direccion_envio;
+          html += `
+            <div style="margin-top:20px;padding-top:20px;border-top:1px solid #eee">
+              <h4 style="margin:0 0 12px">Dirección de envío</h4>
+              <div style="color:#667;line-height:1.6">
+                ${dir.calle || ''} ${dir.numero || ''}<br>
+                ${dir.colonia || ''}<br>
+                ${dir.ciudad || ''}, ${dir.estado || ''}<br>
+                ${dir.codigo_postal || ''}
+              </div>
+            </div>
+          `;
+        }
+        
+        content.innerHTML = html;
+      } catch (e) {
+        console.error('Error al cargar detalle:', e);
+        content.innerHTML = '<div style="color:#b00">Error al cargar detalles del pedido</div>';
+      }
+    }
+
+    // Cerrar modal
+    document.getElementById('close-pedido-detalle')?.addEventListener('click', () => {
+      document.getElementById('modal-pedido-detalle').style.display = 'none';
+    });
+    
+    document.getElementById('modal-pedido-detalle')?.addEventListener('click', (e) => {
+      if (e.target.classList.contains('modal-backdrop') || e.target.id === 'modal-pedido-detalle') {
+        document.getElementById('modal-pedido-detalle').style.display = 'none';
+      }
+    });
+
+    // Filtro de estado
+    document.getElementById('filter-estado')?.addEventListener('change', renderPedidos);
+
+    // Cargar pedidos al iniciar
+    loadMisPedidos();
+    
+    // Exponer función globalmente
+    window.verDetallePedido = verDetallePedido;
+  </script>
+</body>
+</html>
+

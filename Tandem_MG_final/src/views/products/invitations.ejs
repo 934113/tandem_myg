@@ -1,0 +1,49 @@
+<% include ../partials/header %>
+
+<h1>Personaliza tu Invitación</h1>
+
+<form action="/invitations" method="POST" enctype="multipart/form-data">
+    <label for="format">Formato:</label>
+    <select name="format" id="format">
+        <option value="physical">Físico</option>
+        <option value="digital">Digital</option>
+    </select>
+
+    <label for="style">Estilo:</label>
+    <select name="style" id="style">
+        <option value="minimalist">Minimalista</option>
+        <option value="elegant">Elegante</option>
+    </select>
+
+    <div id="physical-options" style="display: none;">
+        <label for="quantity">Cantidad:</label>
+        <input type="number" name="quantity" id="quantity" min="1" value="1">
+    </div>
+
+    <label for="message">Mensaje de la Invitación:</label>
+    <textarea name="message" id="message" rows="4" required></textarea>
+
+    <label for="font">Tipo de Letra:</label>
+    <input type="text" name="font" id="font" placeholder="Ej. Arial, Times New Roman">
+
+    <label for="color">Color de la Invitación:</label>
+    <input type="color" name="color" id="color">
+
+    <label for="image">Sube una Imagen (opcional):</label>
+    <input type="file" name="image" id="image" accept="image/*">
+
+    <button type="submit">Enviar Invitación</button>
+</form>
+
+<script>
+    document.getElementById('format').addEventListener('change', function() {
+        const physicalOptions = document.getElementById('physical-options');
+        if (this.value === 'physical') {
+            physicalOptions.style.display = 'block';
+        } else {
+            physicalOptions.style.display = 'none';
+        }
+    });
+</script>
+
+<% include ../partials/footer %>
